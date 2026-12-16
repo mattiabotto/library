@@ -1,0 +1,100 @@
+:root {
+  --primary-bg-color: #e9e4d6;
+  --primary-dark-color: #151515;
+  --secondary-dark-color: #333;
+  --book-bg-color: #fefff8;
+  --theme-color: #895011;
+  --danger-color: #ff5106;
+  --success-color: #3cd500;
+}
+
+body {
+  font-family: "Roboto", Arial, sans-serif;
+  max-width: 1200px;
+  margin: 0 auto;
+  background-color: var(--primary-bg-color);
+  color: var(--primary-dark-color);
+}
+
+ul {
+  list-style-type: none;
+}
+
+/* Layout grid */
+.book-container {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  justify-content: center;
+  padding: 1rem;
+}
+
+/* Card component */
+.book-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  padding: 1.5rem;
+  border-radius: 6px;
+  border-left: .5rem solid var(--theme-color);
+  box-shadow: 2px 2px 4px #ccc;
+  background-color: var(--book-bg-color);
+  min-height: 300px;
+}
+
+/* Card text styles */
+.book-content {
+  color: var(--secondary-dark-color)
+}
+
+.book-content .book-author {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.book-content>:not(.book-author, .actions) {
+  /* margin-bottom: 0.2rem; */
+  font-size: .9rem;
+}
+
+/* Book status styles */
+.book-status.read {
+  color: var(--success-color);
+}
+
+.book-status.not-read {
+  color: var(--danger-color);
+}
+
+.book-status span {
+  color: var(--secondary-dark-color)
+}
+
+/* Buttons styles */
+.book-card .actions {
+  display: flex;
+  justify-content: end;
+  margin-top: 1rem;
+}
+
+.book-card .action-btn {
+  border: none;
+  background-color: inherit;
+  color: var(--theme-color)
+}
+
+.book-card .action-btn.delete {
+  color: var(--danger-color);
+}
+
+.book-card .action-btn:hover {
+  cursor: pointer;
+  transform: scale(1.1);
+  transition: all 0.1s;
+}
+
+.action-btn .icon {
+  height: 1.5rem;
+  fill: currentColor;
+}
