@@ -1,6 +1,18 @@
 const myLibrary = [];
 
+addBookToLibrary("Title 1", "Author 1", 1965, 325, (read = true));
+addBookToLibrary(
+  "Very long title that may overflow if it is too loooooong",
+  "Author cool 2",
+  2024,
+  505,
+  (read = false),
+);
+
+displayBooks(myLibrary);
+
 // TODO: add color property and bookmark (last page read)
+// Can this constructor be into the addBookToLibrary function?
 function Book(title, author, year, pages, read) {
   /**
    * Create a new instance of Book
@@ -22,7 +34,7 @@ function Book(title, author, year, pages, read) {
   this.read = read;
 }
 
-function addBookToLibrary(title, author, pages, read) {
+function addBookToLibrary(title, author, year, pages, read) {
   /**
    * Create a new instance of Book and add it to myLibrary
    * A unique ID is assigned to each new book
@@ -34,7 +46,152 @@ function addBookToLibrary(title, author, pages, read) {
    * @param {boolean} read - true if the book has benn read, false otherwise
    */
 
-  const newBook = new Book(title, author, pages, read);
+  const newBook = new Book(title, author, year, pages, read);
   newBook.id = crypto.randomUUID();
   myLibrary.push(newBook);
+}
+
+function displayBooks(library) {
+  /**
+   * Display book from the library array into the book-container on the page
+   *
+   * @param {array} library - the array where Book objects are stored
+   */
+
+  // Array with SVGs then used for creating buttons
+  // Each BTN is an object having properties:
+  // label (string), classList (array, optional) and content (string with HTML content)
+  // !! To change the label (title and aria-hidden attributes) only change the label property
+  const ACTION_BTNS = [
+    {
+      label: "Add a bookmark",
+      get svg() {
+        return `<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <title>${this.label}</title>
+                  <path d="M17,18L12,15.82L7,18V5H17M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z" />
+                </svg>`;
+      },
+    },
+
+    {
+      label: "Edit book",
+      get svg() {
+        return `<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <title>${this.label}</title>
+                  <path
+                    d="M14.06,9L15,9.94L5.92,19H5V18.08L14.06,9M17.66,3C17.41,3 17.15,3.1 16.96,3.29L15.13,5.12L18.88,8.87L20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18.17,3.09 17.92,3 17.66,3M14.06,6.19L3,17.25V21H6.75L17.81,9.94L14.06,6.19Z" />
+                </svg>`;
+      },
+    },
+
+    {
+      label: "Delete book",
+      classList: ["delete"],
+      get svg() {
+        return `<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <title>${this.label}</title>
+                  <path
+                    d="M14.12,10.47L12,12.59L9.87,10.47L8.46,11.88L10.59,14L8.47,16.12L9.88,17.53L12,15.41L14.12,17.53L15.53,16.12L13.41,14L15.53,11.88L14.12,10.47M15.5,4L14.5,3H9.5L8.5,4H5V6H19V4H15.5M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19M8,9H16V19H8V9Z" />
+                </svg>`;
+      },
+    },
+  ];
+
+  const bookContainer = document.querySelector(".book-container");
+
+  for (const book of library) {
+    // Card element
+    const bookCard = newElement("li", bookContainer, ["book-card"]);
+
+    // Top title
+    newElement("h3", bookCard, ["book-title"], book.title);
+
+    // Container for the rest of the content
+    const bookContent = newElement("div", bookCard, ["book-content"]);
+
+    // Book's other infos
+    const author = newElement("p", bookContent, ["book-author"], "By ");
+    newElement("em", author, [], book.author);
+
+    newElement("p", bookContent, ["book-year"], book.year);
+
+    newElement("p", bookContent, ["book-pages"], `${book.pages} pages`);
+
+    let read, statusTextContent;
+    if (book.read === true) {
+      statusTextContent = "Read ";
+      read = ["read"];
+    } else {
+      statusTextContent = "Not read ";
+      read = ["not-read"];
+    }
+    const status = newElement(
+      "p",
+      bookContent,
+      ["book-status", read],
+      statusTextContent,
+    );
+    newElement("span", status, [], "(last page: )");
+
+    // Book actions
+    const actions = newElement("div", bookContent, ["actions"]);
+
+    for (const btn of ACTION_BTNS) {
+      const newBtn = createActionBtn(btn.svg, btn.label, btn.classList);
+      actions.append(newBtn);
+    }
+
+    function newElement(
+      childName,
+      parent = null,
+      classList = [],
+      textContent = "",
+    ) {
+      /**
+       * Create and append to a parent a new Element, adding classes
+       * Helper function for creating the book component
+       *
+       * @param {string} childName - name of the HTML element to create
+       * @param {Element} [parent = null] - parent to append the element to. If not provided then the element is not appended,
+       *                            just returned
+       * @param {array} [classList = []] - array of classes to assign to the new element (empty as default)
+       * @param {string} [textContent = ""] - text content for the element (empty as default)
+       *
+       * @return {Element} - reference to the new element created
+       */
+
+      const newEl = document.createElement(childName);
+      newEl.classList.add(...classList);
+      newEl.textContent = textContent;
+      if (parent) {
+        parent.append(newEl);
+      }
+      return newEl;
+    }
+
+    function createActionBtn(icon, label, classList = [], action = null) {
+      /**
+       * Create an action button, with a specific icon
+       *
+       * @param {string} icon - SVG icon, as html text
+       * @param {string} label - a label that will fill the aria-label attribute and the title of the SVG
+       * @param {Array} [classList = []] - array of classes to assign to the new button (empty as default)
+       * @param {function} [action = null] - a function that will trigger with the button, if provided
+       *
+       * @return {element} - The button ready to append to the DOM
+       */
+
+      const newBtn = document.createElement("button");
+      newBtn.classList.add("action-btn");
+      newBtn.setAttribute("type", "button");
+      newBtn.setAttribute("aria-label", label);
+      newBtn.classList.add(...classList);
+      newBtn.innerHTML = icon;
+      if (action) {
+        newBtn.addEventListener("click", action);
+      }
+
+      return newBtn;
+    }
+  }
 }
