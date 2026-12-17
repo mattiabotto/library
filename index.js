@@ -8,6 +8,7 @@ for (let i = 0; i < 20; i++) {
     Math.round(Math.random() * 3000),
     Math.round(Math.random() * 1000),
     i % 2 === 0 ? true : false,
+    i % 2 !== 0 ? Math.round(Math.random() * 1000) : false,
   );
 }
 
@@ -27,7 +28,7 @@ bookmarkToggle.addEventListener("change", function () {
 
 // TODO: add color property and bookmark (last page read)
 // Can this constructor be into the addBookToLibrary function?
-function Book(title, author, year, pages, read) {
+function Book(title, author, year, pages, read, bookmark = null) {
   /**
    * Create a new instance of Book
    *
@@ -36,6 +37,7 @@ function Book(title, author, year, pages, read) {
    * @param {number} pages - total number of pages of the book
    * @param {number} year - year of publishing
    * @param {boolean} read - true if the book has been read, false otherwise
+   * @param {number} [bookmark = null] - page of eventual bookmark, null by default
    */
 
   if (!new.target) {
@@ -46,9 +48,10 @@ function Book(title, author, year, pages, read) {
   this.year = year;
   this.pages = pages;
   this.read = read;
+  this.bookmark = bookmark;
 }
 
-function addBookToLibrary(title, author, year, pages, read) {
+function addBookToLibrary(title, author, year, pages, read, bookmark = null) {
   /**
    * Create a new instance of Book and add it to myLibrary
    * A unique ID is assigned to each new book
@@ -59,9 +62,10 @@ function addBookToLibrary(title, author, year, pages, read) {
    * @param {number} year - year of publishing
    * @param {number} pages - total number of pages of the book
    * @param {boolean} read - true if the book has benn read, false otherwise
+   * @param {number} [bookmark = null] - page of eventual bookmark, null by default
    */
 
-  const newBook = new Book(title, author, year, pages, read);
+  const newBook = new Book(title, author, year, pages, read, bookmark);
   newBook.id = crypto.randomUUID();
   myLibrary.push(newBook);
 }
@@ -167,7 +171,11 @@ function displayBooks(library) {
       ["book-status", read],
       statusTextContent,
     );
-    newElement("span", status, [], "(last page: )");
+    let bookmark = "";
+    if (book.bookmark) {
+      bookmark = `(bookmark: page ${book.bookmark})`;
+    }
+    newElement("span", status, [], bookmark);
 
     // Book actions
     const actions = newElement("div", bookContent, ["actions"]);
