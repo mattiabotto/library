@@ -280,6 +280,10 @@ ul {
   color: var(--danger-color);
 }
 
+.book-card .action-btn.success {
+  color: var(--success-color);
+}
+
 .book-card .action-btn:hover {
   cursor: pointer;
   transform: scale(1.1);
