@@ -15,21 +15,24 @@ body {
   margin: 0 auto;
   background-color: var(--primary-bg-color);
   color: var(--primary-dark-color);
-  padding: 1rem;
+  padding: 1.5rem clamp(1rem, 5vw, 3rem);
 }
 
-/* Use variables to change colors, look kevin powell var video */
+/* Global buttons styles */
 .btn {
   --_btn-bg-color: var(--btn-bg-color, var(--primary-bg-color));
   --_btn-color: var(--btn-color, var(--primary-dark-color));
   --_btn-hover: var(--btn-hover, #ebdfbe);
+  --_btn-shadow: var(--btn-shadow, #ccc);
   padding: .7rem 1.5rem;
   width: 8.5rem;
   border-radius: 8px;
   border: none;
   background-color: var(--_btn-bg-color);
+  box-shadow: 2px 2px 4px var(--_btn-shadow);
   color: var(--_btn-color);
-  font-weight: 500;
+  font-size: .9rem;
+  font-weight: 600;
 }
 
 .btn:hover,
@@ -39,16 +42,19 @@ body {
 }
 
 .btn-danger {
-  --btn-bg-color: #ed5c20;
+  --btn-bg-color: var(--danger-color);
   --btn-color: #e4e4e4;
   --btn-hover: #e13400;
+  --btn-shadow: #94604ab3;
 }
 
 .btn-action {
   --btn-bg-color: #ffdc7a;
   --btn-hover: #ffcf48;
+  --btn-shadow: #7657005e;
 }
 
+/* Header section styles */
 header {
   display: flex;
   gap: 2rem;
@@ -78,6 +84,89 @@ header .main-actions {
   flex-wrap: wrap;
   gap: 1rem;
   align-items: center;
+}
+
+/* Modal styles */
+.modal {
+  border: none;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 2px 2px 4px #777;
+}
+
+.modal::backdrop {
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.modal form {
+  display: grid;
+}
+
+.form-row {
+  display: grid;
+}
+
+.form-row:not(:has(.validation)) {
+  margin-bottom: 1rem;
+}
+
+.form-row.checkbox {
+  grid-template-columns: max-content 1fr;
+  gap: .5rem;
+  align-items: center;
+}
+
+/* .form-row.checkbox input[type="checkbox"] {
+  justify-self: start;
+} */
+
+/* Hidden bookmark input */
+.form-row.checkbox :nth-child(4) {
+  grid-column: 1 / -1;
+  max-width: 7.5rem;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.form-row label {
+  text-transform: uppercase;
+  font-size: .7rem;
+  font-weight: 600;
+}
+
+.form-row input {
+  font-size: .8rem;
+  padding: .2em .5em;
+  border: 1px solid #E5E7EB;
+  border-radius: 4px;
+}
+
+.form-row input:user-invalid {
+  outline: none;
+  border: 1px solid var(--danger-color);
+}
+
+.form-row .validation {
+  padding-top: .2rem;
+  color: var(--danger-color);
+  font-size: .6rem;
+  opacity: 0;
+}
+
+.form-row input:user-invalid+.validation {
+  opacity: 1;
+}
+
+.form-row input:not([type="checkbox"]):focus {
+  outline: none;
+  border: 1px solid var(--theme-color-light);
+  box-shadow: 2px 2px 4px #ccc;
 }
 
 ul {
@@ -123,6 +212,10 @@ ul {
 }
 
 /* Book status styles */
+.book-status {
+  font-weight: 600;
+}
+
 .book-status.read {
   color: var(--success-color);
 }
@@ -132,6 +225,7 @@ ul {
 }
 
 .book-status span {
+  font-weight: 400;
   color: var(--secondary-dark-color)
 }
 

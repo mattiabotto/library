@@ -13,6 +13,18 @@ for (let i = 0; i < 20; i++) {
 
 displayBooks(myLibrary);
 
+// Bookmark input visibility toggler into the Add Book modal
+const bookmarkToggle = document.querySelector("#bookmark-open");
+const bookmarkInput = document.querySelector("#bookmark");
+
+bookmarkToggle.addEventListener("change", function () {
+  if (this.checked) {
+    bookmarkInput.removeAttribute("hidden");
+  } else {
+    bookmarkInput.setAttribute("hidden", "");
+  }
+});
+
 // TODO: add color property and bookmark (last page read)
 // Can this constructor be into the addBookToLibrary function?
 function Book(title, author, year, pages, read) {
