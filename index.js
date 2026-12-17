@@ -1,13 +1,15 @@
 const myLibrary = [];
 
-addBookToLibrary("Title 1", "Author 1", 1965, 325, (read = true));
-addBookToLibrary(
-  "Very long title that may overflow if it is too loooooong",
-  "Author cool 2",
-  2024,
-  505,
-  (read = false),
-);
+// Testing with 20 books
+for (let i = 0; i < 20; i++) {
+  addBookToLibrary(
+    `Book ${i}`,
+    `Author unknown ${i}`,
+    Math.round(Math.random() * 3000),
+    Math.round(Math.random() * 1000),
+    i % 2 === 0 ? true : false,
+  );
+}
 
 displayBooks(myLibrary);
 
@@ -38,6 +40,7 @@ function addBookToLibrary(title, author, year, pages, read) {
   /**
    * Create a new instance of Book and add it to myLibrary
    * A unique ID is assigned to each new book
+   * !! Assumes the existance of a global array called myLibrary
    *
    * @param {string} title - the title of the book
    * @param {string} author - the author of the book
@@ -113,7 +116,7 @@ function displayBooks(library) {
     const author = newElement("p", bookContent, ["book-author"], "By ");
     newElement("em", author, [], book.author);
 
-    newElement("p", bookContent, ["book-year"], book.year);
+    newElement("p", bookContent, ["book-year"], `Year: ${book.year}`);
 
     newElement("p", bookContent, ["book-pages"], `${book.pages} pages`);
 
@@ -195,3 +198,25 @@ function displayBooks(library) {
     }
   }
 }
+
+/*
+DIALOG SHOWING TECHNICAL NOTES
+- Use closedby="any" attribute on the <dialog> HTML element: it works on most browsers, but not on older Safari (< 27.3)
+- Use a fallback when closedby is not supported:
+if (!("closedBy" in dialog)) {
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) {
+      dialog.close();
+    }
+  });
+}
+
+FORMS WITHIN DIALOGS:
+- if method="dialog", then clicking the submit button doesn't start a request to a serveer (no page reload)
+- it closes automatically the modal
+- the form is not canceled, values stay there! Not ideal for text-field forms (better for 'Are you sure' type of forms)
+
+STYLING:
+- dialog::backdrop can be used to add a mask to the background (ex with background rgba(0, 0, 0, 0.5))
+- dialog element can be normally styled with CSS
+*/

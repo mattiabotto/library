@@ -3,7 +3,8 @@
   --primary-dark-color: #151515;
   --secondary-dark-color: #333;
   --book-bg-color: #fefff8;
-  --theme-color: #895011;
+  --theme-color: #663c0d;
+  --theme-color-light: #5d4933;
   --danger-color: #ff5106;
   --success-color: #3cd500;
 }
@@ -14,10 +15,74 @@ body {
   margin: 0 auto;
   background-color: var(--primary-bg-color);
   color: var(--primary-dark-color);
+  padding: 1rem;
+}
+
+/* Use variables to change colors, look kevin powell var video */
+.btn {
+  --_btn-bg-color: var(--btn-bg-color, var(--primary-bg-color));
+  --_btn-color: var(--btn-color, var(--primary-dark-color));
+  --_btn-hover: var(--btn-hover, #ebdfbe);
+  padding: .7rem 1.5rem;
+  width: 8.5rem;
+  border-radius: 8px;
+  border: none;
+  background-color: var(--_btn-bg-color);
+  color: var(--_btn-color);
+  font-weight: 500;
+}
+
+.btn:hover,
+.btn-focus {
+  cursor: pointer;
+  background-color: var(--_btn-hover);
+}
+
+.btn-danger {
+  --btn-bg-color: #ed5c20;
+  --btn-color: #e4e4e4;
+  --btn-hover: #e13400;
+}
+
+.btn-action {
+  --btn-bg-color: #ffdc7a;
+  --btn-hover: #ffcf48;
+}
+
+header {
+  display: flex;
+  gap: 2rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 0.5rem solid var(--theme-color);
+}
+
+header .title {
+  flex: 1 1 22rem;
+}
+
+.title h1 {
+  color: var(--theme-color);
+  font-size: calc(2rem + 1.5vw);
+}
+
+.title p {
+  color: var(--theme-color-light);
+  font-weight: 500;
+}
+
+header .main-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
 }
 
 ul {
   list-style-type: none;
+  padding: 0;
 }
 
 /* Layout grid */
@@ -26,7 +91,6 @@ ul {
   gap: 1rem;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
   justify-content: center;
-  padding: 1rem;
 }
 
 /* Card component */
