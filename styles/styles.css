@@ -110,18 +110,52 @@ header .main-actions {
   margin-bottom: 1rem;
 }
 
-.form-row.checkbox {
+.form-row.checkbox-row {
   grid-template-columns: max-content 1fr;
   gap: .5rem;
   align-items: center;
 }
 
-/* .form-row.checkbox input[type="checkbox"] {
-  justify-self: start;
-} */
+.checkbox {
+  appearance: none;
+  width: .9rem;
+  height: .9rem;
+  border: 2px solid #ccc;
+  border-radius: 4px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.checkbox:hover {
+  border-color: #888;
+}
+
+.checkbox:checked {
+  background-color: var(--success-color);
+  border-color: var(--success-color);
+}
+
+.checkbox:focus {
+  outline: 2px solid #ffdc7a;
+  outline-offset: 2px;
+}
+
+.checkbox:checked::after {
+  content: "";
+  position: absolute;
+  left: .25rem;
+  top: .05rem;
+  width: .3rem;
+  height: .6rem;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
 
 /* Hidden bookmark input */
-.form-row.checkbox :nth-child(4) {
+.form-row.checkbox-row :nth-child(4) {
   grid-column: 1 / -1;
   max-width: 7.5rem;
 }
