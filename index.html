@@ -25,7 +25,7 @@
     </div>
 
     <dialog class="modal" closedby="any" id="add-book-modal">
-      <form>
+      <form method="dialog" id="add-book-form">
         <div class="form-row">
           <label for="title">Title *</label>
           <input type="text" id="title" name="title" autofocus>
@@ -45,21 +45,22 @@
           <p class="validation">Isn't it a little bit too much pages?</p>
         </div>
 
-        <div class="form-row checkbox">
-          <input type="checkbox" name="read" id="read">
+        <div class="form-row checkbox-row">
+          <input class="checkbox" type="checkbox" name="read" id="read">
           <label for="read">Already read</label>
         </div>
 
-        <div class="form-row checkbox">
-          <input type="checkbox" id="bookmark-open">
+        <div class="form-row checkbox-row">
+          <input class="checkbox" type="checkbox" id="bookmark-open">
           <label for="bookmark-open">Add a bookmark</label>
           <label for="bookmark" hidden>Page</label>
           <input type="number" id="bookmark" name="bookmark" hidden max="1000000" placeholder="Page:">
         </div>
 
         <div class="form-actions">
-          <button class="btn" type="button" commandfor="add-book-modal" command="close">Cancel</button>
-          <button class="btn btn-action" type="button">Add book</button>
+          <button class="btn" id="add-book-close" type="button" commandfor="add-book-modal"
+            command="close">Cancel</button>
+          <button class="btn btn-action" id="add-book">Add book</button>
         </div>
       </form>
     </dialog>

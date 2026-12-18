@@ -26,6 +26,36 @@ bookmarkToggle.addEventListener("change", function () {
   }
 });
 
+// Add book function
+const addBookBtn = document.querySelector("#add-book");
+addBookBtn.addEventListener("click", () => {
+  const form = document.querySelector("#add-book-form");
+
+  // form.elements contains elements in the form, accessible with dictionary notation (with their name attribute)
+  const title = form.elements["title"].value;
+  const author = form["author"].value;
+  const year = form["year"].value;
+  const pages = form["pages"].value;
+  const read = form["read"].checked;
+  let bookmark = null;
+  if (form["bookmark-open"].checked) {
+    bookmark = form["bookmark"].value;
+  }
+  form.reset();
+
+  const newBook = addBookToLibrary(title, author, year, pages, read, bookmark);
+  // Display only the new book, the others are already in the page
+  displayBooks([newBook]);
+});
+// Reset form when clicking on cancel button
+const addBookCloseBtn = document.querySelector("#add-book-close");
+addBookCloseBtn.addEventListener("click", () => {
+  const form = document.querySelector("#add-book-form");
+  form.reset();
+  const dialog = document.querySelector("#add-book-modal");
+  dialog.close();
+});
+
 // TODO: add color property and bookmark (last page read)
 // Can this constructor be into the addBookToLibrary function?
 function Book(title, author, year, pages, read, bookmark = null) {
@@ -63,11 +93,15 @@ function addBookToLibrary(title, author, year, pages, read, bookmark = null) {
    * @param {number} pages - total number of pages of the book
    * @param {boolean} read - true if the book has benn read, false otherwise
    * @param {number} [bookmark = null] - page of eventual bookmark, null by default
+   *
+   * @return {Book} - the book just added
    */
 
   const newBook = new Book(title, author, year, pages, read, bookmark);
   newBook.id = crypto.randomUUID();
   myLibrary.push(newBook);
+
+  return newBook;
 }
 
 function displayBooks(library) {
@@ -261,25 +295,3 @@ function displayBooks(library) {
     }
   }
 }
-
-/*
-DIALOG SHOWING TECHNICAL NOTES
-- Use closedby="any" attribute on the <dialog> HTML element: it works on most browsers, but not on older Safari (< 27.3)
-- Use a fallback when closedby is not supported:
-if (!("closedBy" in dialog)) {
-  dialog.addEventListener("click", (e) => {
-    if (e.target === dialog) {
-      dialog.close();
-    }
-  });
-}
-
-FORMS WITHIN DIALOGS:
-- if method="dialog", then clicking the submit button doesn't start a request to a serveer (no page reload)
-- it closes automatically the modal
-- the form is not canceled, values stay there! Not ideal for text-field forms (better for 'Are you sure' type of forms)
-
-STYLING:
-- dialog::backdrop can be used to add a mask to the background (ex with background rgba(0, 0, 0, 0.5))
-- dialog element can be normally styled with CSS
-*/
