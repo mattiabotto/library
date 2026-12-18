@@ -56,6 +56,21 @@ addBookCloseBtn.addEventListener("click", () => {
   dialog.close();
 });
 
+// Add one event listener for all the cards, with the idea of calling the function with the name in the data-action attribute
+const bookContainer = document.querySelector(".book-container");
+bookContainer.addEventListener("click", (e) => {
+  // Catch the action button, will be null if the click is up in the DOM tree
+  const actionBtn = e.target.closest(".action-btn");
+  // Exclude click event not on interested buttons
+  if (actionBtn === null) return;
+
+  const action = actionBtn.getAttribute("data-action");
+  const card = actionBtn.closest(".book-card");
+
+  // Call to the right function (functions names are stored in the actions object down with the functions)
+  actions[action](card.getAttribute("data-id"), card);
+});
+
 // TODO: add color property and bookmark (last page read)
 // Can this constructor be into the addBookToLibrary function?
 function Book(title, author, year, pages, read, bookmark = null) {
@@ -102,6 +117,33 @@ function addBookToLibrary(title, author, year, pages, read, bookmark = null) {
   myLibrary.push(newBook);
 
   return newBook;
+}
+
+/**
+ * Functions for the aciton buttons
+ * Important that they are global, for calling them with string name
+ * Their names are stored as properties of an object, so they are more easily callabe
+ */
+
+const actions = {
+  delete: deleteBook,
+};
+
+function deleteBook(id, card) {
+  /**
+   * Delete a book from myLibrary and from the DOM
+   * @param {string} id - UUID of the card
+   * @param {Element} card - DOM element of the card
+   */
+
+  // TODO: add a user confirmation for deleting (like a modal)
+
+  // find index of the book in my Library
+  const index = myLibrary.findIndex((book) => {
+    return book.id === id;
+  });
+  myLibrary.splice(index, 1);
+  card.remove();
 }
 
 function displayBooks(library) {
@@ -161,6 +203,7 @@ function displayBooks(library) {
     {
       label: "Delete book",
       classList: ["delete"],
+      action: "delete",
       get svg() {
         return `<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
                   <title>${this.label}</title>
@@ -176,6 +219,9 @@ function displayBooks(library) {
   for (const book of library) {
     // Card element
     const bookCard = newElement("li", bookContainer, ["book-card"]);
+
+    // book's id
+    bookCard.setAttribute("data-id", book.id);
 
     // Top title
     newElement("h3", bookCard, ["book-title"], book.title);
@@ -215,7 +261,8 @@ function displayBooks(library) {
     const actions = newElement("div", bookContent, ["actions"]);
 
     for (const btn of ACTION_BTNS) {
-      let svg, classList;
+      let svg;
+      // Read/unread action button
       if (btn.isCheck) {
         if (book.read) {
           // display red X
@@ -232,7 +279,7 @@ function displayBooks(library) {
         svg = btn.svg;
       }
 
-      const newBtn = createActionBtn(svg, btn.label, btn.classList);
+      const newBtn = createActionBtn(svg, btn.label, btn.classList, btn.action);
       actions.append(newBtn);
 
       // Clear classList because up a new class is being pushed for each iteration
@@ -276,7 +323,8 @@ function displayBooks(library) {
        * @param {string} icon - SVG icon, as html text
        * @param {string} label - a label that will fill the aria-label attribute and the title of the SVG
        * @param {Array} [classList = []] - array of classes to assign to the new button (empty as default)
-       * @param {function} [action = null] - a function that will trigger with the button, if provided
+       * @param {string} [action = null] - name of the action that will trigger with the button, if provided, it will
+       *                                      be saved in a data-action attribute
        *
        * @return {element} - The button ready to append to the DOM
        */
@@ -287,9 +335,7 @@ function displayBooks(library) {
       newBtn.setAttribute("aria-label", label);
       newBtn.classList.add(...classList);
       newBtn.innerHTML = icon;
-      if (action) {
-        newBtn.addEventListener("click", action);
-      }
+      newBtn.setAttribute("data-action", action);
 
       return newBtn;
     }
