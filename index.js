@@ -26,13 +26,13 @@ bookmarkToggle.addEventListener("change", function () {
   }
 });
 
-// Add book function
+// Add book functionality
 const addBookBtn = document.querySelector("#add-book");
 addBookBtn.addEventListener("click", () => {
   const form = document.querySelector("#add-book-form");
+  if (hasError(form)) return;
 
-  // form.elements contains elements in the form, accessible with dictionary notation (with their name attribute)
-  const title = form.elements["title"].value;
+  const title = form["title"].value;
   const author = form["author"].value;
   const year = form["year"].value;
   const pages = form["pages"].value;
@@ -41,19 +41,24 @@ addBookBtn.addEventListener("click", () => {
   if (form["bookmark-open"].checked) {
     bookmark = form["bookmark"].value;
   }
-  form.reset();
 
   const newBook = addBookToLibrary(title, author, year, pages, read, bookmark);
   // Display only the new book, the others are already in the page
   displayBooks([newBook]);
+
+  form.reset();
+  closeModal("#add-book-modal");
+
+  function hasError(f) {
+    return f.querySelectorAll(":invalid").length > 0;
+  }
 });
 // Reset form when clicking on cancel button
 const addBookCloseBtn = document.querySelector("#add-book-close");
 addBookCloseBtn.addEventListener("click", () => {
   const form = document.querySelector("#add-book-form");
   form.reset();
-  const dialog = document.querySelector("#add-book-modal");
-  dialog.close();
+  closeModal("#add-book-modal");
 });
 
 // Add one event listener for all the cards, with the idea of calling the function with the name in the data-action attribute
@@ -149,6 +154,8 @@ function deleteBook(id, card) {
 function displayBooks(library) {
   /**
    * Display book from the library array into the book-container on the page
+   * The library array is treated as a stack: books are prepended at the beginning of the page
+   *    so that new books added appears on the top
    *
    * @param {array} library - the array where Book objects are stored
    */
@@ -218,7 +225,8 @@ function displayBooks(library) {
 
   for (const book of library) {
     // Card element
-    const bookCard = newElement("li", bookContainer, ["book-card"]);
+    const bookCard = newElement("li", null, ["book-card"]);
+    bookContainer.prepend(bookCard);
 
     // book's id
     bookCard.setAttribute("data-id", book.id);
@@ -340,4 +348,10 @@ function displayBooks(library) {
       return newBtn;
     }
   }
+}
+
+function closeModal(id) {
+  // Closes the modal with the given id
+  const dialog = document.querySelector("#add-book-modal");
+  dialog.close();
 }
