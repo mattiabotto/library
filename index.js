@@ -1,4 +1,4 @@
-const myLibrary = [];
+let myLibrary = [];
 
 // Testing with 20 books
 for (let i = 0; i < 20; i++) {
@@ -25,6 +25,8 @@ bookmarkToggle.addEventListener("change", function () {
     bookmarkInput.setAttribute("hidden", "");
   }
 });
+
+// HEADER BUTTONS FUNCTIONALITIES
 
 // Add book functionality
 const addBookBtn = document.querySelector("#add-book");
@@ -61,6 +63,29 @@ addBookCloseBtn.addEventListener("click", () => {
   closeModal("#add-book-modal");
 });
 
+// Clear all functionality
+const clearAllBtn = document.querySelector("#clear-all");
+clearAllBtn.addEventListener("click", () => {
+  // Fill the modal with function-specific information
+  const confirmModal = openDangerModal(
+    "#danger-modal",
+    "Are you sure you want to delete all the books into the library?",
+    "Delete all",
+  );
+
+  // The confirm button has an HTML attribute 'value' set to 'confirm'
+  confirmModal.addEventListener(
+    "close",
+    () => {
+      if (confirmModal.returnValue === "confirm") {
+        clearAll(myLibrary);
+      }
+    },
+    { once: true }, // remove eventListener once the modal is closed
+  );
+});
+
+// ACTIONS BUTTONS FUNCTIONALITIES INSIDE THE CARDS
 // Add one event listener for all the cards, with the idea of calling the function with the name in the data-action attribute
 const bookContainer = document.querySelector(".book-container");
 bookContainer.addEventListener("click", (e) => {
@@ -139,6 +164,16 @@ function addBookToLibrary(title, author, year, pages, read, bookmark = null) {
   myLibrary.push(newBook);
 
   return newBook;
+}
+
+function clearAll() {
+  /**
+   * Clears all the books from the library
+   * ATTENTION! Deletes everything from the myLibrary global array!
+   */
+
+  myLibrary = [];
+  displayBooks(myLibrary);
 }
 
 /**
@@ -240,6 +275,8 @@ function displayBooks(library) {
   ];
 
   const bookContainer = document.querySelector(".book-container");
+  // Clear previous elements if there are
+  bookContainer.innerHTML = "";
 
   for (const book of library) {
     // Card element
