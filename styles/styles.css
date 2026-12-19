@@ -160,6 +160,10 @@ header .main-actions {
   max-width: 7.5rem;
 }
 
+.modal-text {
+  font-weight: 600;
+}
+
 .form-actions {
   display: flex;
   flex-wrap: wrap;

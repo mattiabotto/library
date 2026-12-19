@@ -72,8 +72,25 @@ bookContainer.addEventListener("click", (e) => {
   const action = actionBtn.getAttribute("data-action");
   const card = actionBtn.closest(".book-card");
 
-  // Call to the right function (functions names are stored in the actions object down with the functions)
-  actions[action](card.getAttribute("data-id"), card);
+  if (action === "delete") {
+    // Fill the modal with function-specific information
+    const confirmModal = openDangerModal(
+      "#danger-modal",
+      "Are you sure you want to delete this book?",
+      "Delete",
+    );
+
+    // The confirm button has an HTML attribute 'value' set to 'confirm'
+    confirmModal.addEventListener(
+      "close",
+      () => {
+        if (confirmModal.returnValue === "confirm") {
+          actions[action](card);
+        }
+      },
+      { once: true }, // remove eventListener once the modal is closed
+    );
+  }
 });
 
 // TODO: add color property and bookmark (last page read)
@@ -125,7 +142,7 @@ function addBookToLibrary(title, author, year, pages, read, bookmark = null) {
 }
 
 /**
- * Functions for the aciton buttons
+ * Functions for the action buttons in the cards
  * Important that they are global, for calling them with string name
  * Their names are stored as properties of an object, so they are more easily callabe
  */
@@ -134,14 +151,15 @@ const actions = {
   delete: deleteBook,
 };
 
-function deleteBook(id, card) {
+function deleteBook(card) {
   /**
    * Delete a book from myLibrary and from the DOM
-   * @param {string} id - UUID of the card
    * @param {Element} card - DOM element of the card
    */
 
   // TODO: add a user confirmation for deleting (like a modal)
+
+  const id = card.getAttribute("data-id");
 
   // find index of the book in my Library
   const index = myLibrary.findIndex((book) => {
@@ -350,8 +368,30 @@ function displayBooks(library) {
   }
 }
 
-function closeModal(id) {
-  // Closes the modal with the given id
-  const dialog = document.querySelector("#add-book-modal");
+function closeModal(selector) {
+  // Closes the modal with the given selector
+  const dialog = document.querySelector(selector);
   dialog.close();
+}
+
+function openDangerModal(selector, text, buttonText) {
+  /**
+   * Opens a confirmation danger modal
+   * @param {string} selector - selector for the dialog element to open
+   * @param {string} text - text for the confirmation question to show
+   * @param {string} buttonText - text to show in the confirmation button
+   *
+   * @return {element} dialog element of the DOM
+   */
+
+  const dialog = document.querySelector(selector);
+  dialog.returnValue = "";
+
+  const textPara = dialog.querySelector(".modal-text");
+  textPara.textContent = text;
+  const btnAction = dialog.querySelector(".btn-danger");
+  btnAction.textContent = buttonText;
+
+  dialog.showModal();
+  return dialog;
 }
