@@ -76,22 +76,19 @@ for (let i = 0; i < 20; i++) {
 
 displayBooks(myLibrary);
 
-// Bookmark input visibility toggler into the Add Book modal
-const bookmarkToggle = document.querySelector("#bookmark-open");
-const bookmarkInput = document.querySelector("#bookmark");
-
-bookmarkToggle.addEventListener("change", function () {
-  if (this.checked) {
-    bookmarkInput.removeAttribute("hidden");
-  } else {
-    bookmarkInput.setAttribute("hidden", "");
-  }
-});
-
 // HEADER BUTTONS FUNCTIONALITIES
 
 // Add book functionality
 const addBookBtn = document.querySelector("#add-book");
+
+// Bookmark input visibility toggler into the Add Book modal
+const bookmarkCheckbox = document.querySelector("#bookmark-open");
+bookmarkCheckbox.addEventListener("change", bookmarkToggle);
+
+// When book is checked as read, disable bookmark input
+const readCheckbox = document.querySelector("#read");
+readCheckbox.addEventListener("change", bookmarkToggleDisable);
+
 addBookBtn.addEventListener("click", () => {
   const form = document.querySelector("#add-book-form");
   if (hasError(form)) return;
@@ -108,9 +105,11 @@ addBookBtn.addEventListener("click", () => {
 
   const newBook = addBookToLibrary(title, author, year, pages, read, bookmark);
   // Display only the new book, the others are already in the page
-  displayBooks([newBook]);
+  displayNewBook(newBook);
 
   form.reset();
+  bookmarkToggle(); // Important to be after the reset of the form
+  bookmarkToggleDisable();
   closeModal("#add-book-modal");
 
   function hasError(f) {
@@ -122,6 +121,8 @@ const addBookCloseBtn = document.querySelector("#add-book-close");
 addBookCloseBtn.addEventListener("click", () => {
   const form = document.querySelector("#add-book-form");
   form.reset();
+  bookmarkToggle();
+  bookmarkToggleDisable();
   closeModal("#add-book-modal");
 });
 
@@ -289,8 +290,10 @@ function deleteBook(card) {
 function displayBooks(library) {
   /**
    * Display book from the library array into the book-container on the page
-   * The library array is treated as a stack: books are prepended at the beginning of the page
-   *    so that new books added appears on the top
+   * Books are showed in reverse order than how they are in the library array, so that newer added books
+   * are showed first (prepended in the DOM)
+   * ATTENTION:  wipes out book-container in the DOM before displaying books, this function is supposed to be used
+   *              to display all the books.
    *
    * @param {array} library - the array where Book objects are stored
    */
@@ -300,129 +303,169 @@ function displayBooks(library) {
   bookContainer.innerHTML = "";
 
   for (const book of library) {
-    // Card element
-    const bookCard = newElement("li", null, ["book-card"]);
-    bookContainer.prepend(bookCard);
+    displayNewBook(book);
+  }
+}
 
-    // book's id
-    bookCard.setAttribute("data-id", book.id);
+function displayNewBook(book) {
+  /**
+   * Display a new book into the book-container, prepending it
+   * @param {Book} book - object of type book
+   */
 
-    // Top title
-    newElement("h3", bookCard, ["book-title"], book.title);
+  // Book container in the DOM
+  const bookContainer = document.querySelector(".book-container");
 
-    // Container for the rest of the content
-    const bookContent = newElement("div", bookCard, ["book-content"]);
+  // Card element
+  const bookCard = newElement("li", null, ["book-card"]);
+  bookContainer.prepend(bookCard);
 
-    // Book's other infos
-    const author = newElement("p", bookContent, ["book-author"], "By ");
-    newElement("em", author, [], book.author);
+  // book's id
+  bookCard.setAttribute("data-id", book.id);
 
-    newElement("p", bookContent, ["book-year"], `Year: ${book.year}`);
+  // Top title
+  newElement("h3", bookCard, ["book-title"], book.title);
 
-    newElement("p", bookContent, ["book-pages"], `${book.pages} pages`);
+  // Container for the rest of the content
+  const bookContent = newElement("div", bookCard, ["book-content"]);
 
-    let read, statusTextContent;
-    if (book.read) {
-      statusTextContent = "Read ";
-      read = ["read"];
-    } else {
-      statusTextContent = "Not read ";
-      read = ["not-read"];
-    }
-    const status = newElement(
-      "p",
-      bookContent,
-      ["book-status", read],
-      statusTextContent,
-    );
-    let bookmark = "";
-    if (book.bookmark) {
-      bookmark = `(bookmark: page ${book.bookmark})`;
-    }
-    newElement("span", status, [], bookmark);
+  // Book's other infos
+  const author = newElement("p", bookContent, ["book-author"], "By ");
+  newElement("em", author, [], book.author);
 
-    // Book actions
-    const actions = newElement("div", bookContent, ["actions"]);
+  newElement("p", bookContent, ["book-year"], `Year: ${book.year}`);
 
-    for (const btn of ACTION_BTNS) {
-      let svg;
-      // Read/unread action button
-      if (btn.isCheck) {
-        if (book.read) {
-          // display red X
-          btn.classList.push("delete");
-          btn.label = btn.labelUnCheck;
-          svg = btn.svgUnCheck;
-        } else {
-          // display green V
-          btn.classList.push("success");
-          btn.label = btn.labelCheck;
-          svg = btn.svgCheck;
-        }
+  newElement("p", bookContent, ["book-pages"], `${book.pages} pages`);
+
+  let read, statusTextContent;
+  if (book.read) {
+    statusTextContent = "Read ";
+    read = ["read"];
+  } else {
+    statusTextContent = "Not read ";
+    read = ["not-read"];
+  }
+  const status = newElement(
+    "p",
+    bookContent,
+    ["book-status", read],
+    statusTextContent,
+  );
+  let bookmark = "";
+  if (book.bookmark) {
+    bookmark = `(bookmark: page ${book.bookmark})`;
+  }
+  newElement("span", status, [], bookmark);
+
+  // Book actions
+  const actions = newElement("div", bookContent, ["actions"]);
+
+  for (const btn of ACTION_BTNS) {
+    let svg;
+    // Read/unread action button
+    if (btn.isCheck) {
+      if (book.read) {
+        // display red X
+        btn.classList.push("delete");
+        btn.label = btn.labelUnCheck;
+        svg = btn.svgUnCheck;
       } else {
-        svg = btn.svg;
+        // display green V
+        btn.classList.push("success");
+        btn.label = btn.labelCheck;
+        svg = btn.svgCheck;
       }
-
-      const newBtn = createActionBtn(svg, btn.label, btn.classList, btn.action);
-      actions.append(newBtn);
-
-      // Clear classList because up a new class is being pushed for each iteration
-      if (btn.isCheck) {
-        btn.classList = [];
-      }
+    } else {
+      svg = btn.svg;
     }
 
-    function newElement(
-      childName,
-      parent = null,
-      classList = [],
-      textContent = "",
-    ) {
-      /**
-       * Create and append to a parent a new Element, adding classes
-       * Helper function for creating the book component
-       *
-       * @param {string} childName - name of the HTML element to create
-       * @param {Element} [parent = null] - parent to append the element to. If not provided then the element is not appended,
-       *                            just returned
-       * @param {array} [classList = []] - array of classes to assign to the new element (empty as default)
-       * @param {string} [textContent = ""] - text content for the element (empty as default)
-       *
-       * @return {Element} - reference to the new element created
-       */
+    const newBtn = createActionBtn(svg, btn.label, btn.classList, btn.action);
+    actions.append(newBtn);
 
-      const newEl = document.createElement(childName);
-      newEl.classList.add(...classList);
-      newEl.textContent = textContent;
-      if (parent) {
-        parent.append(newEl);
-      }
-      return newEl;
+    // Clear classList because up a new class is being pushed for each iteration
+    if (btn.isCheck) {
+      btn.classList = [];
     }
+  }
 
-    function createActionBtn(icon, label, classList = [], action = null) {
-      /**
-       * Create an action button, with a specific icon
-       *
-       * @param {string} icon - SVG icon, as html text
-       * @param {string} label - a label that will fill the aria-label attribute and the title of the SVG
-       * @param {Array} [classList = []] - array of classes to assign to the new button (empty as default)
-       * @param {string} [action = null] - name of the action that will trigger with the button, if provided, it will
-       *                                      be saved in a data-action attribute
-       *
-       * @return {element} - The button ready to append to the DOM
-       */
+  function newElement(
+    childName,
+    parent = null,
+    classList = [],
+    textContent = "",
+  ) {
+    /**
+     * Create and append to a parent a new Element, adding classes
+     * Helper function for creating the book component
+     *
+     * @param {string} childName - name of the HTML element to create
+     * @param {Element} [parent = null] - parent to append the element to. If not provided then the element is not appended,
+     *                            just returned
+     * @param {array} [classList = []] - array of classes to assign to the new element (empty as default)
+     * @param {string} [textContent = ""] - text content for the element (empty as default)
+     *
+     * @return {Element} - reference to the new element created
+     */
 
-      const newBtn = document.createElement("button");
-      newBtn.classList.add("action-btn");
-      newBtn.setAttribute("type", "button");
-      newBtn.setAttribute("aria-label", label);
-      newBtn.classList.add(...classList);
-      newBtn.innerHTML = icon;
-      newBtn.setAttribute("data-action", action);
-
-      return newBtn;
+    const newEl = document.createElement(childName);
+    newEl.classList.add(...classList);
+    newEl.textContent = textContent;
+    if (parent) {
+      parent.append(newEl);
     }
+    return newEl;
+  }
+
+  function createActionBtn(icon, label, classList = [], action = null) {
+    /**
+     * Create an action button, with a specific icon
+     *
+     * @param {string} icon - SVG icon, as html text
+     * @param {string} label - a label that will fill the aria-label attribute and the title of the SVG
+     * @param {Array} [classList = []] - array of classes to assign to the new button (empty as default)
+     * @param {string} [action = null] - name of the action that will trigger with the button, if provided, it will
+     *                                      be saved in a data-action attribute
+     *
+     * @return {element} - The button ready to append to the DOM
+     */
+
+    const newBtn = document.createElement("button");
+    newBtn.classList.add("action-btn");
+    newBtn.setAttribute("type", "button");
+    newBtn.setAttribute("aria-label", label);
+    newBtn.classList.add(...classList);
+    newBtn.innerHTML = icon;
+    newBtn.setAttribute("data-action", action);
+
+    return newBtn;
+  }
+}
+
+function bookmarkToggle() {
+  /**
+   * Toggles the visibility of the bookmark input field in the add book form
+   */
+
+  // bookmarkCheckbox is from global scope
+  const bookmarkInput = document.querySelector("#bookmark");
+
+  if (bookmarkCheckbox.checked) {
+    bookmarkInput.removeAttribute("hidden");
+  } else {
+    bookmarkInput.setAttribute("hidden", "");
+  }
+}
+
+function bookmarkToggleDisable() {
+  /**
+   * Toggle the disabled state on bookmark, depending on the value of the read checkbox
+   */
+
+  // readCheckbox and bookmarkCheckbox are in the global scope,
+  if (readCheckbox.checked) {
+    bookmarkCheckbox.setAttribute("disabled", "");
+  } else {
+    bookmarkCheckbox.removeAttribute("disabled");
   }
 }
 

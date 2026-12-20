@@ -51,15 +51,14 @@
         </div>
 
         <div class="form-row checkbox-row">
-          <input class="checkbox" type="checkbox" id="bookmark-open">
+          <input class="checkbox" type="checkbox" name="bookmark-open" id="bookmark-open">
           <label for="bookmark-open">Add a bookmark</label>
           <label for="bookmark" hidden>Page</label>
           <input type="number" id="bookmark" name="bookmark" hidden max="1000000" placeholder="Page:">
         </div>
 
         <div class="form-actions">
-          <button class="btn" id="add-book-close" type="button" commandfor="add-book-modal"
-            command="close">Cancel</button>
+          <button class="btn" id="add-book-close">Cancel</button>
           <button class="btn btn-action" id="add-book">Add book</button>
         </div>
       </form>

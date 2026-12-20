@@ -131,6 +131,15 @@ header .main-actions {
   border-color: #888;
 }
 
+.checkbox:disabled {
+  cursor: not-allowed;
+  border-color: #ccc;
+}
+
+.checkbox:disabled+label {
+  color: #ccc;
+}
+
 .checkbox:checked {
   background-color: var(--success-color);
   border-color: var(--success-color);
