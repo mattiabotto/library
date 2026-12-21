@@ -6,7 +6,9 @@
   --theme-color: #663c0d;
   --theme-color-light: #5d4933;
   --danger-color: #ff5106;
+  --danger-light-color: #ff9800;
   --success-color: #3cd500;
+  --disabled-color: #ddd;
 }
 
 body {
@@ -133,11 +135,11 @@ header .main-actions {
 
 .checkbox:disabled {
   cursor: not-allowed;
-  border-color: #ccc;
+  border-color: var(--disabled-color);
 }
 
 .checkbox:disabled+label {
-  color: #ccc;
+  color: var(--disabled-color);
 }
 
 .checkbox:checked {
@@ -225,7 +227,7 @@ ul {
 .book-container {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   justify-content: center;
 }
 
@@ -241,6 +243,7 @@ ul {
   box-shadow: 2px 2px 4px #ccc;
   background-color: var(--book-bg-color);
   min-height: 300px;
+  max-width: 290px;
 }
 
 /* Card text styles */
@@ -273,7 +276,7 @@ ul {
 
 .book-status span {
   font-weight: 400;
-  color: var(--secondary-dark-color)
+  color: var(--secondary-dark-color);
 }
 
 /* Buttons styles */
@@ -293,6 +296,10 @@ ul {
   color: var(--danger-color);
 }
 
+.book-card .action-btn.delete-light {
+  color: var(--danger-light-color);
+}
+
 .book-card .action-btn.success {
   color: var(--success-color);
 }
@@ -301,6 +308,15 @@ ul {
   cursor: pointer;
   transform: scale(1.1);
   transition: all 0.1s;
+}
+
+.book-card .action-btn:disabled {
+  color: var(--disabled-color);
+  cursor: default;
+}
+
+.book-card .action-btn:disabled:hover {
+  transform: none;
 }
 
 .action-btn .icon {

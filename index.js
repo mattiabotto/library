@@ -8,6 +8,7 @@ let myLibrary = [];
 const ACTION_BTNS = [
   {
     label: "Edit bookmark",
+    action: "bookmark",
     get svg() {
       return `<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
                   <title>${this.label}</title>
@@ -18,7 +19,6 @@ const ACTION_BTNS = [
 
   {
     // This button has two states, for checking the book read or for unchecking it, it needs to be handled while shown
-    isCheck: true,
     labelCheck: "Mark as read",
     labelUnCheck: "Mark as not read",
     classList: [],
@@ -186,8 +186,6 @@ bookContainer.addEventListener("click", (e) => {
   }
 });
 
-// TODO: add color property and bookmark (last page read)
-// Can this constructor be into the addBookToLibrary function?
 function Book(title, author, year, pages, read, bookmark = null) {
   /**
    * Create a new instance of Book
@@ -347,7 +345,7 @@ function createBookCard(book) {
   );
   let bookmark = "";
   if (book.bookmark) {
-    bookmark = `(bookmark: page ${book.bookmark})`;
+    bookmark = `(bookmark: p. ${book.bookmark})`;
   }
   newElement("span", status, [], bookmark);
 
@@ -357,10 +355,10 @@ function createBookCard(book) {
   for (const btn of ACTION_BTNS) {
     let svg;
     // Read/unread action button
-    if (btn.isCheck) {
+    if (btn.action === "toggleRead") {
       if (book.read) {
         // display red X
-        btn.classList.push("delete");
+        btn.classList.push("delete-light");
         btn.label = btn.labelUnCheck;
         svg = btn.svgUnCheck;
       } else {
@@ -374,10 +372,18 @@ function createBookCard(book) {
     }
 
     const newBtn = createActionBtn(svg, btn.label, btn.classList, btn.action);
+    // Disable bookmark button in case the book has read status, remove the disable attribute otherwise
+    if (btn.action === "bookmark") {
+      if (book.read) {
+        newBtn.setAttribute("disabled", "");
+      } else {
+        newBtn.removeAttribute("disabled");
+      }
+    }
     actions.append(newBtn);
 
     // Clear classList because up a new class is being pushed for each iteration
-    if (btn.isCheck) {
+    if (btn.action === "toggleRead") {
       btn.classList = [];
     }
   }
