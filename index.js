@@ -74,8 +74,7 @@ displayBooks(myLibrary);
 const addBookBtn = document.querySelector("#add-book");
 
 // Bookmark input visibility toggler into the Add Book modal
-const bookmarkCheckbox = document.querySelector("#bookmark-open");
-bookmarkCheckbox.addEventListener("change", bookmarkToggle);
+const bookmarkCheckbox = document.querySelector("#bookmark-open-1");
 
 // When book is checked as read, disable bookmark input
 const readCheckbox = document.querySelector("#read");
@@ -101,7 +100,6 @@ addBookBtn.addEventListener("click", () => {
   bookContainer.prepend(newBookCard);
 
   form.reset();
-  bookmarkToggle(); // Important to be after the reset of the form
   bookmarkToggleDisable();
   closeModal("#add-book-modal");
 
@@ -149,8 +147,67 @@ bookContainer.addEventListener("click", (e) => {
   // Exclude click event not on interested buttons
   if (actionBtn === null) return;
 
+  // get book card from dom
   const action = actionBtn.getAttribute("data-action");
   const card = actionBtn.closest(".book-card");
+
+  // Get book object
+  const id = card.getAttribute("data-id");
+  const book = myLibrary.find((e) => e.id === id);
+
+  // Edit bookmark action button
+  if (action === "bookmark") {
+    const bookmarkModal = document.querySelector("#edit-bookmark-modal");
+    const bookmarkForm = document.querySelector("#edit-bookmark-form");
+    const bookmarkOpener = document.querySelector("#bookmark-open-2");
+    const bookmarkInput = document.querySelector("#bookmark-add-2");
+
+    console.log(bookmarkModal.returnValue);
+
+    bookmarkOpener.addEventListener("change", handleBookmarkOpener);
+
+    // Fill the form with bookmark data of the book
+    if (book.bookmark) {
+      bookmarkOpener.checked = true;
+      bookmarkInput.value = book.bookmark;
+    }
+    bookmarkModal.showModal();
+    // It seems that when calling showModal() function the returnValue is not reset from the previous interaction
+    bookmarkModal.returnValue = "";
+
+    bookmarkModal.addEventListener(
+      "close",
+      () => {
+        if (bookmarkModal.returnValue === "confirm") {
+          book.bookmark = bookmarkInput.value;
+          // Create a new card element and remove the old one
+          const newBookCard = createBookCard(book);
+          bookContainer.insertBefore(newBookCard, card);
+          card.remove();
+        }
+
+        bookmarkForm.reset();
+        bookmarkOpener.removeEventListener("change", handleBookmarkOpener);
+      },
+      { once: true }, // remove eventListener once the modal is closed
+    );
+
+    function handleBookmarkOpener() {
+      if (!bookmarkOpener.checked) {
+        bookmarkInput.value = null;
+      }
+    }
+  }
+
+  // Toggle read status action button
+  if (action === "toggleRead") {
+    book.toggleRead();
+
+    // Create a new card element and remove the old one
+    const newBookCard = createBookCard(book);
+    bookContainer.insertBefore(newBookCard, card);
+    card.remove();
+  }
 
   // Delete book action button
   if (action === "delete") {
@@ -171,18 +228,6 @@ bookContainer.addEventListener("click", (e) => {
       },
       { once: true }, // remove eventListener once the modal is closed
     );
-  }
-
-  // Toggle read status action button
-  if (action === "toggleRead") {
-    const id = card.getAttribute("data-id");
-    const book = myLibrary.find((e) => e.id === id);
-    book.toggleRead();
-
-    // Create a new card element and remove the old one
-    const newBookCard = createBookCard(book);
-    bookContainer.insertBefore(newBookCard, card);
-    card.remove();
   }
 });
 
@@ -443,21 +488,6 @@ function createBookCard(book) {
   }
 }
 
-function bookmarkToggle() {
-  /**
-   * Toggles the visibility of the bookmark input field in the add book form
-   */
-
-  // bookmarkCheckbox is from global scope
-  const bookmarkInput = document.querySelector("#bookmark");
-
-  if (bookmarkCheckbox.checked) {
-    bookmarkInput.removeAttribute("hidden");
-  } else {
-    bookmarkInput.setAttribute("hidden", "");
-  }
-}
-
 function bookmarkToggleDisable() {
   /**
    * Toggle the disabled state on bookmark, depending on the value of the read checkbox
@@ -466,6 +496,7 @@ function bookmarkToggleDisable() {
   // readCheckbox and bookmarkCheckbox are in the global scope,
   if (readCheckbox.checked) {
     bookmarkCheckbox.setAttribute("disabled", "");
+    bookmarkCheckbox.checked = false;
   } else {
     bookmarkCheckbox.removeAttribute("disabled");
   }

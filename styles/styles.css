@@ -134,7 +134,7 @@ header .main-actions {
 }
 
 .checkbox:disabled {
-  cursor: not-allowed;
+  cursor: default;
   border-color: var(--disabled-color);
 }
 
@@ -164,11 +164,28 @@ header .main-actions {
   transform: rotate(45deg);
 }
 
+/* For a label to be visually hidden but still accessible */
+.visually-hidden {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+}
+
 
 /* Hidden bookmark input */
-.form-row.checkbox-row :nth-child(4) {
+.bookmark {
   grid-column: 1 / -1;
   max-width: 7.5rem;
+  display: none;
+}
+
+.bookmark-open:checked~.bookmark {
+  display: inline-block;
 }
 
 .modal-text {
