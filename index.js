@@ -2,8 +2,11 @@ let myLibrary = [];
 
 // Array with SVGs then used for creating buttons
 // Each BTN is an object having properties:
-// label (string), classList (array, optional) and content (string with HTML content)
-// !! To change the label (title and aria-hidden attributes) only change the label property
+// label (string) : label to put as title of the svg and the aria-label attribute
+// classList (array, optional): classes for button styling
+// action: name of the action that the button triggers
+// svg: getter function that return a string with html content of the svg inside the button
+// !! To change the label (title and aria-label attributes) only change the label property
 // !! Make sure to add class="icon" to the SVG
 const ACTION_BTNS = [
   {
@@ -51,19 +54,63 @@ const ACTION_BTNS = [
   },
 ];
 
+// Some book to display as start
+const seedBooks = [
+  {
+    title: "The Fellowship of the Ring",
+    author: "J. R. R. Tolkien",
+    year: 1954,
+    pages: 423,
+    read: true,
+  },
+
+  {
+    title: "The Two Towers",
+    author: "J. R. R. Tolkien",
+    year: 1954,
+    pages: 352,
+    read: true,
+  },
+
+  {
+    title: "The Return of the King",
+    author: "J. R. R. Tolkien",
+    year: 1955,
+    pages: 416,
+    read: true,
+  },
+
+  {
+    title: "Atomic Habits",
+    author: "James Clear",
+    year: 2018,
+    pages: 320,
+    read: true,
+  },
+
+  {
+    title: "Where wizards stay up late, the origins of the Internet",
+    author: "Katie Hafner",
+    year: 1996,
+    pages: 304,
+    read: false,
+  },
+
+  {
+    title: "Thinking, Fast and Slow",
+    author: "Daniel Kahneman",
+    year: 2011,
+    pages: 498,
+    read: false,
+  },
+];
+
 // Global hook to the container, used by several functions
 const bookContainer = document.querySelector(".book-container");
 
-// Testing with 20 books
-for (let i = 0; i < 20; i++) {
-  addBookToLibrary(
-    `Book ${i}`,
-    `Author unknown ${i}`,
-    Math.round(Math.random() * 3000),
-    Math.round(Math.random() * 1000),
-    i % 2 === 0 ? true : false,
-    i % 2 !== 0 ? Math.round(Math.random() * 1000) : false,
-  );
+// add initial books
+for (const book of seedBooks) {
+  addBookToLibrary(book.title, book.author, book.year, book.pages, book.read);
 }
 
 displayBooks(myLibrary);
