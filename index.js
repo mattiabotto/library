@@ -51,6 +51,9 @@ const ACTION_BTNS = [
   },
 ];
 
+// Global hook to the container, used by several functions
+const bookContainer = document.querySelector(".book-container");
+
 // Testing with 20 books
 for (let i = 0; i < 20; i++) {
   addBookToLibrary(
@@ -94,7 +97,8 @@ addBookBtn.addEventListener("click", () => {
 
   const newBook = addBookToLibrary(title, author, year, pages, read, bookmark);
   // Display only the new book, the others are already in the page
-  displayNewBook(newBook);
+  const newBookCard = createBookCard(newBook);
+  bookContainer.prepend(newBookCard);
 
   form.reset();
   bookmarkToggle(); // Important to be after the reset of the form
@@ -139,7 +143,6 @@ clearAllBtn.addEventListener("click", () => {
 
 // ACTIONS BUTTONS FUNCTIONALITIES INSIDE THE CARDS
 // Add one event listener for all the cards, with the idea of calling the function with the name in the data-action attribute
-const bookContainer = document.querySelector(".book-container");
 bookContainer.addEventListener("click", (e) => {
   // Catch the action button, will be null if the click is up in the DOM tree
   const actionBtn = e.target.closest(".action-btn");
@@ -175,7 +178,11 @@ bookContainer.addEventListener("click", (e) => {
     const id = card.getAttribute("data-id");
     const book = myLibrary.find((e) => e.id === id);
     book.toggleRead();
-    toggleCardStatus(card);
+
+    // Create a new card element and remove the old one
+    const newBookCard = createBookCard(book);
+    bookContainer.insertBefore(newBookCard, card);
+    card.remove();
   }
 });
 
@@ -287,27 +294,25 @@ function displayBooks(library) {
    * @param {array} library - the array where Book objects are stored
    */
 
-  const bookContainer = document.querySelector(".book-container");
   // Clear previous elements if there are
   bookContainer.innerHTML = "";
 
   for (const book of library) {
-    displayNewBook(book);
+    const newCard = createBookCard(book);
+    bookContainer.prepend(newCard);
   }
 }
 
-function displayNewBook(book) {
+function createBookCard(book) {
   /**
-   * Display a new book into the book-container, prepending it
+   * Create a new book card and return the new element created. It doesn't insert into the DOM!
    * @param {Book} book - object of type book
+   *
+   * @returns {element} - the new book-card element, ready to be inserted somewhere
    */
-
-  // Book container in the DOM
-  const bookContainer = document.querySelector(".book-container");
 
   // Card element
   const bookCard = newElement("li", null, ["book-card"]);
-  bookContainer.prepend(bookCard);
 
   // book's id
   bookCard.setAttribute("data-id", book.id);
@@ -376,6 +381,8 @@ function displayNewBook(book) {
       btn.classList = [];
     }
   }
+
+  return bookCard;
 
   function newElement(
     childName,
@@ -484,41 +491,4 @@ function openDangerModal(selector, text, buttonText) {
 
   dialog.showModal();
   return dialog;
-}
-
-function toggleCardStatus(card) {
-  /**
-   * Toggles a card status from read to not read or viceversa,
-   *    changing the action button aspect and the text information
-   * It does not modify the array where book objects are stored
-   * @param {element} card - card element to toggle
-   */
-
-  const bookStatus = card.querySelector("p.book-status");
-  const actionBtn = card.querySelector('button[data-action="toggleRead"]');
-
-  if (actionBtn.classList.contains("success")) {
-    // Toggle from unread to read
-    bookStatus.childNodes[0].textContent = "Read ";
-    bookStatus.childNodes[1].textContent = ""; // Span el with bookmark
-    bookStatus.classList.replace("not-read", "read");
-
-    const newBtn = ACTION_BTNS.find((e) => {
-      return e.action === "toggleRead";
-    });
-    actionBtn.classList.replace("success", "delete");
-    actionBtn.ariaLabel = newBtn.labelUnCheck;
-    actionBtn.innerHTML = newBtn.svgUnCheck;
-  } else {
-    // Toggle from read to unread
-    bookStatus.childNodes[0].textContent = "Not read ";
-    bookStatus.classList.replace("read", "not-read");
-
-    const newBtn = ACTION_BTNS.find((e) => {
-      return e.action === "toggleRead";
-    });
-    actionBtn.classList.replace("delete", "success");
-    actionBtn.ariaLabel = newBtn.labelCheck;
-    actionBtn.innerHTML = newBtn.svgCheck;
-  }
 }
