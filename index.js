@@ -159,7 +159,6 @@ const addBookCloseBtn = document.querySelector("#add-book-close");
 addBookCloseBtn.addEventListener("click", () => {
   const form = document.querySelector("#add-book-form");
   form.reset();
-  bookmarkToggle();
   bookmarkToggleDisable();
   closeModal("#add-book-modal");
 });
